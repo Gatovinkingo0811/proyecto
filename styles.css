@@ -235,3 +235,6 @@ button.desktop-icon { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+.back-toggle { border: 0; background: transparent; color: var(--dim); padding: 7px 4px; font: 8px var(--mono); letter-spacing: .08em; cursor: pointer; }
+.back-toggle:hover { color: var(--accent); }
+@media (max-width: 520px) { .back-toggle { font-size: 7px; padding: 6px 2px; } }
