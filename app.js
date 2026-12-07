@@ -48,7 +48,7 @@
       <div class="site-shell">
         <header class="topbar">
           <a class="brand" href="#" data-action="home" aria-label="Volver al inicio"><span class="brand-mark">0212</span><span>ARCHIVO PERSONAL</span></a>
-          <div class="top-meta"><span class="live-dot"></span><span>CANAL PRIVADO</span><button class="sound-toggle" data-action="sound" aria-pressed="${state.sound}">${state.sound ? "SONIDO ON" : "SONIDO OFF"}</button></div>
+          <div class="top-meta">${state.step > 0 ? '<button class="back-toggle" data-action="back">← VOLVER</button>' : ""}<span class="live-dot"></span><span>CANAL PRIVADO</span><button class="sound-toggle" data-action="sound" aria-pressed="${state.sound}">${state.sound ? "SONIDO ON" : "SONIDO OFF"}</button></div>
         </header>
         <div class="progress-wrap" aria-label="Progreso del archivo">
           <div class="progress-copy"><span>RECUPERACIÓN</span><span>${progress}%</span></div>
@@ -294,6 +294,7 @@
     const action = target.dataset.action;
 
     if (action === "home") { event.preventDefault(); go(0); }
+    if (action === "back") { go(Math.max(0, state.step - 1)); }
     if (action === "start") { mark(0); render(); }
     if (action === "sound") toggleSound();
     if (action === "hint") {
