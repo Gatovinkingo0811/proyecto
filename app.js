@@ -1,25 +1,345 @@
-const app=document.getElementById('app');
-const S={p:Number(localStorage.getItem('a0212_p')||0),final:localStorage.getItem('a0212_final')==='1'};
-function shell(x){return '<div class="shell"><div class="topbar"><span>ARCHIVO 0212</span><span class="status">ACCESO RESTRINGIDO</span></div><main class="content"><section class="panel">'+x+'</section></main></div>'}
-function btn(t,a){return '<button class="btn" data-a="'+a+'">'+t+'</button>'}
-function choice(t,s,a){return '<button class="choice" data-a="'+a+'">'+t+'<small>'+s+'</small></button>'}
-function save(){localStorage.setItem('a0212_p',S.p)}
-function intro(){app.innerHTML=shell('<div class="system">SEÑAL DETECTADA<br>ORIGEN: DESCONOCIDO<br>████████████████ 100%</div><h1 class="title">ARCHIVO 0212</h1><div class="system">ESTADO: INCOMPLETO</div><div class="message" style="margin-top:38px"><p>El archivo estaba cerrado.</p><p>Ahora ya no.</p><p>Hay datos que no deberían seguir aquí.</p></div><div class="file" style="margin-top:28px"><div class="filebar"><span>AVISO_DEL_SISTEMA</span><span>17:30</span></div><div class="filebody">SE HA DETECTADO UNA PRESENCIA.\nNO SE PUDO VERIFICAR LA IDENTIDAD.</div></div>'+btn('ABRIR REGISTRO','f1'))}
-function f1(){app.innerHTML=shell('<div class="kicker">REGISTRO 01 // DATOS PARCIALES</div><h1 class="title">Una hora perdida.</h1><div class="message"><p>El registro se interrumpió antes de guardar la última marca.</p><p>Los bloques recuperados siguen intactos.</p></div><div class="file" style="margin-top:24px"><div class="filebar"><span>REGISTRO_01.DAT</span><span>PARCIAL</span></div><div class="filebody">INICIO DE RECUPERACIÓN   17:30</div><div style="padding:0 25px 25px;font:13px/1.9 'JetBrains Mono',monospace;color:#c8c8d0">BLOQUES RECUPERADOS    6<br>TIEMPO POR BLOQUE       12 MINUTOS<br><br>El siguiente registro apareció justo después de recuperar todos los bloques.<br><br><span style="color:#85858f">¿A qué hora apareció?</span><div style="display:flex;gap:8px;margin-top:16px"><input id="time1" inputmode="numeric" maxlength="5" placeholder="HH:MM" style="flex:1;min-width:0;background:#09090c;border:1px solid var(--line);color:white;padding:12px;font:13px 'JetBrains Mono',monospace"><button class="btn" data-a="solve1" style="margin-top:0">COMPROBAR</button></div><div id="err1"></div></div></div>')}
+(() => {
+  "use strict";
 
-function f2(){app.innerHTML=shell('<div class="kicker">FRAGMENTO 02 // LA HORA</div><h1 class="title">18:42</h1><div class="message"><p>A las 18:42 ocurrió algo.</p></div><div class="grid" style="margin-top:24px">'+choice('LEER','16:20','wrong')+choice('ESCRIBIR','19:10','wrong')+choice('ESCUCHAR','18:42','audio')+choice('DORMIR','23:51','wrong')+'</div>')}
-function audio(){app.innerHTML=shell('<div class="kicker">FRAGMENTO 03 // TRANSMISIÓN</div><h1 class="title">Señal recuperada.</h1><div class="message"><p>Hay algo que no dije.</p><p>Escucha nuevamente.</p></div><div class="audio"><div class="audiohead"><span>ARCHIVO // TRANSMISIÓN 03</span><span id="ast">EN ESPERA</span></div><div class="label">VOZ</div><canvas id="voice"></canvas><div class="label">SEÑAL / AMBIENTE</div><canvas id="music"></canvas><div class="progress" id="prog"><i></i></div><div class="time"><span id="cur">00:00</span><span id="dur">--:--</span></div><div class="controls"><button class="icon" data-play>▶</button><button class="icon" data-repeat>↻</button></div><audio id="aud" preload="metadata" src="assets/audio/transmission-03.mp3"></audio></div>') ; audioSetup()}
-function f4(){app.innerHTML=shell('<div class="kicker">FRAGMENTO 04 // TRANSCRIPCIÓN</div><h1 class="title">Donde nadie mira.</h1><div class="file"><div class="filebar"><span>TRANSMISIÓN_03.TXT</span><span>RECUPERADA</span></div><div class="filebody">00:12 — "No sabía si hacerlo."\n\n00:19 — "Tal vez era demasiado tarde."\n\n00:27 — "Pero todavía quedaba algo."\n\n00:37 — [ SONIDO ]\n\n00:44 — "Así que lo dejé donde nadie mira."</div></div><div class="message" style="margin-top:22px"><p>Si alguien quisiera esconder algo sin que pareciera escondido...</p></div><div class="desktop"><div class="folder" data-a="f5"><div class="foldershape"></div>PAPELERA</div></div>')}
-function f5(){app.innerHTML=shell('<div class="kicker">FRAGMENTO 05 // ARCHIVO ELIMINADO</div><h1 class="title">nota_final.txt</h1><div class="file"><div class="filebar"><span>NOTA_FINAL.TXT</span><span>RECUPERADA</span></div><div class="filebody">Hay una cosa que siempre hacemos cuando queremos recordar algo.\n\nEscribirlo.\n\nPero yo hice algo diferente.\n\n12\n02\n\nTodavía no.\n\nNo leas los números.\nMira dónde están.</div></div><div class="message" style="margin-top:22px"><p>El archivo conserva un año: <strong>2008</strong>.</p></div>'+btn('IDENTIFICAR FECHA','f6'))}
-function f6(){app.innerHTML=shell('<div class="kicker">FRAGMENTO 06 // CONEXIÓN</div><h1 class="title">Relaciona lo que ya tienes.</h1><div class="data"><span>18:42</span><span>ESCUCHAR</span></div><div class="data"><span>03</span><span>TRES GOLPES</span></div><div class="data"><span>12/02/2008</span><span>FECHA</span></div><div class="message" style="margin-top:24px"><p>No busques otro dato.</p><p>¿Qué ocurre el 12/02/2008?</p></div><div class="grid">'+choice('UNA FECHA CUALQUIERA','','wrong')+choice('MI CUMPLEAÑOS','','f7')+choice('EL FINAL DEL ARCHIVO','','wrong')+'</div>')}
-function f7(){app.innerHTML=shell('<div class="kicker">FRAGMENTO 07 // IDENTIDAD</div><h1 class="title">Coincidencia encontrada.</h1><div class="system" style="margin:25px 0">ANALIZANDO DATOS...<br><br>18:42<br>03<br>12/02/2008<br><br>COMPARANDO...<br>██████████████████ 100%</div><div class="filebody" style="border:1px solid var(--line)">DESTINATARIA:\n\nC H A R L O T T E</div><div class="message" style="margin-top:22px"><p>Ahora entiendes por qué el archivo se llamaba 0212.</p></div>'+btn('CONTINUAR','reveal'))}
-function reveal(){app.innerHTML=shell('<div class="kicker">IDENTIDAD DEL CREADOR</div><h1 class="title">LUIS</h1><div class="message"><p>Y supongo...</p><p>que ya sabes quién estuvo hablando contigo todo este tiempo.</p><p>Quién dejó las pistas.</p><p>Quién preparó este archivo.</p><p>Fui yo.</p><p>Luis.</p></div>'+btn('ABRIR ARCHIVO','desk'))}
-function desk(){app.innerHTML=shell('<div class="kicker">ARCHIVO 0212 // ESCRITORIO</div><div class="desktop" style="margin-top:25px"><div class="folder" data-a="folder"><div class="foldershape"></div>PARA CHARLOTTE</div></div>')}
-function folder(){app.innerHTML=shell('<div class="kicker">PARA CHARLOTTE</div><h1 class="title">Sin pistas.</h1><div class="file"><div class="filebar"><span>mensaje_final.txt</span><span>ABIERTO</span></div><div class="filebody">Si llegaste hasta aquí...\n\nAquí irá el mensaje personal que quiero dejarte.\n\nNo había ningún misterio que resolver.\nSolo quería encontrar una forma diferente de llegar hasta ti.\n\n— Luis</div></div>'+btn('CONTINUAR','pass'))}
-function pass(){app.innerHTML=shell('<div class="kicker">ARCHIVO PROTEGIDO</div><h1 class="title">Último archivo.</h1><div class="lock"><div class="system">🔒 Este archivo requiere una contraseña.</div><div class="message" style="margin-top:18px"><p>La contraseña no es la fecha de quien recibió el archivo.</p><p>Encuentra la fecha de quien estuvo al otro lado.</p></div><div class="password"><input id="pw" inputmode="numeric" placeholder="DD/MM/AAAA"><button class="btn" data-a="unlock">DESBLOQUEAR</button></div><div id="err"></div></div>')}
-function heart(){app.innerHTML=shell('<div class="heartwrap"><div class="kicker">IDENTIDAD CONFIRMADA</div><div class="heartstage"><svg viewBox="0 0 500 500"><g opacity=".12"><path d="M250 30V470M30 250H470" stroke="#888"/><circle cx="250" cy="250" r="175" fill="none" stroke="#888" stroke-dasharray="2 8"/></g><path id="hp" class="heartpath" d="M250 395 C215 355 100 285 100 175 C100 110 180 85 250 150 C320 85 400 110 400 175 C400 285 285 355 250 395 Z"/><circle id="hd" class="heartdot" r="4" cx="100" cy="175"/><text class="heartname" x="250" y="250" text-anchor="middle">CHARLOTTE</text></svg></div><div class="system">ARCHIVO 0212</div></div>');animateHeart()}
-function audioSetup(){const a=document.getElementById('aud'),v=document.getElementById('voice'),m=document.getElementById('music'),vc=v.getContext('2d'),mc=m.getContext('2d');let ac,an,d,raf;function size(){[v,m].forEach(c=>{c.width=c.clientWidth*devicePixelRatio;c.height=c.clientHeight*devicePixelRatio})}size();addEventListener('resize',size);function draw(){vc.clearRect(0,0,v.width,v.height);mc.clearRect(0,0,m.width,m.height);if(an&&d){an.getByteTimeDomainData(d);vc.strokeStyle='#9a82ff';vc.beginPath();for(let i=0;i<d.length;i++){let x=i*v.width/d.length,y=v.height/2+(d[i]-128)/128*v.height*.4;i?vc.lineTo(x,y):vc.moveTo(x,y)}vc.stroke();an.getByteFrequencyData(d);mc.fillStyle='rgba(154,130,255,.45)';for(let i=0;i<40;i++){let h=d[i]/255*m.height*.8;mc.fillRect(i*m.width/40,m.height-h,m.width/45,h)}}else{vc.strokeStyle='#25252e';vc.beginPath();vc.moveTo(0,v.height/2);vc.lineTo(v.width,v.height/2);vc.stroke();}raf=requestAnimationFrame(draw)}draw();document.querySelector('[data-play]').onclick=async()=>{if(!ac){ac=new AudioContext();const src=ac.createMediaElementSource(a);an=ac.createAnalyser();an.fftSize=256;d=new Uint8Array(an.frequencyBinCount);src.connect(an);an.connect(ac.destination)}if(ac.state==='suspended')await ac.resume();if(a.paused){a.play();document.getElementById('ast').textContent='TRANSMISIÓN ACTIVA'}else{a.pause();document.getElementById('ast').textContent='PAUSADA'}};document.querySelector('[data-repeat]').onclick=()=>{a.currentTime=0;a.play()};a.onloadedmetadata=()=>document.getElementById('dur').textContent=fmt(a.duration);a.ontimeupdate=()=>{document.getElementById('cur').textContent=fmt(a.currentTime);document.querySelector('.progress i').style.width=(a.currentTime/a.duration*100)+'%'};document.getElementById('prog').onclick=e=>{a.currentTime=e.offsetX/e.currentTarget.clientWidth*a.duration};a.onended=()=>{document.getElementById('ast').textContent='TRANSMISIÓN FINALIZADA ✓';S.p=4;save();setTimeout(f4,800)}}
-function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0')}
-function animateHeart(){const p=document.getElementById('hp'),d=document.getElementById('hd'),len=p.getTotalLength(),start=performance.now();p.style.strokeDasharray=len;p.style.strokeDashoffset=len;function f(t){let k=Math.min(1,(t-start)/4800),e=1-Math.pow(1-k,3);p.style.strokeDashoffset=len*(1-e);let q=p.getPointAtLength(len*e);d.setAttribute('cx',q.x);d.setAttribute('cy',q.y);if(k<1)requestAnimationFrame(f)}requestAnimationFrame(f)}
-document.addEventListener('click',e=>{const x=e.target.closest('[data-a]');if(!x)return;const a=x.dataset.a;if(a==='f1'){S.p=1;save();f1()}else if(a==='book'){S.p=1;save();f2()}else if(a==='solve1'){const v=document.getElementById('time1').value.trim();if(v==='18:42'){S.p=2;save();f2()}else{document.getElementById('err1').innerHTML='<div class="error">EL REGISTRO NO COINCIDE</div>';document.getElementById('time1').animate([{transform:'translateX(0)'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],180)}}else if(a==='audio'){S.p=3;save();audio()}else if(a==='wrong'){x.animate([{transform:'translateX(0)'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],180)}else if(a==='f5'){S.p=4;save();f5()}else if(a==='f6'){S.p=5;save();f6()}else if(a==='f7'){S.p=6;save();f7()}else if(a==='reveal')reveal();else if(a==='desk')desk();else if(a==='folder')folder();else if(a==='pass')pass();else if(a==='unlock'){if(document.getElementById('pw').value.trim()==='11/06/2006'){S.final=true;localStorage.setItem('a0212_final','1');heart()}else document.getElementById('err').innerHTML='<div class="error">CONTRASEÑA INCORRECTA</div>'}});
-if(S.final)heart();else if(S.p===0)intro();else if(S.p===1)f1();else if(S.p===2)f2();else if(S.p===3)audio();else if(S.p===4)f4();else if(S.p===5)f5();else if(S.p===6)f6();else f7();
+  const app = document.querySelector("#app");
+  const KEY = "archivo0212_progress_v2";
+  const TOTAL = 6;
+  const state = {
+    step: Number(localStorage.getItem(KEY) || 0),
+    hints: Number(localStorage.getItem(KEY + "_hints") || 0),
+    solved: JSON.parse(localStorage.getItem(KEY + "_solved") || "[]"),
+    sound: false
+  };
+
+  const stages = [
+    { label: "INICIO", name: "Señal entrante" },
+    { label: "FRAGMENTO 01", name: "La hora perdida" },
+    { label: "FRAGMENTO 02", name: "Una elección" },
+    { label: "FRAGMENTO 03", name: "Lo que quedó oculto" },
+    { label: "FRAGMENTO 04", name: "La fecha" },
+    { label: "FRAGMENTO 05", name: "La destinataria" },
+    { label: "CIERRE", name: "El último archivo" }
+  ];
+
+  const hints = {
+    1: ["No necesitas adivinar. Todos los datos están en el registro.", "Empieza a las 17:30. Hay seis bloques y cada uno dura doce minutos.", "6 × 12 = 72 minutos. Súmalos a las 17:30."],
+    2: ["La respuesta no es un objeto. Es una acción.", "En el registro aparece una hora exacta: 18:42.", "Elige la opción que representa recibir una señal."],
+    3: ["El archivo eliminado no desapareció del todo.", "Busca el elemento pequeño que parece una carpeta.", "Toca la papelera para recuperar la nota."],
+    4: ["Los números están separados por una razón.", "No forman una operación: forman una fecha.", "Día 12, mes 02."],
+    5: ["Ya tienes la fecha y el nombre del archivo.", "El código 0212 apunta al día y mes de alguien.", "La destinataria es Charlotte."]
+  };
+
+  function persist() {
+    localStorage.setItem(KEY, String(state.step));
+    localStorage.setItem(KEY + "_hints", String(state.hints));
+    localStorage.setItem(KEY + "_solved", JSON.stringify(state.solved));
+  }
+
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, c => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    }[c]));
+  }
+
+  function shell(content, options = {}) {
+    const step = Math.min(state.step, TOTAL);
+    const progress = Math.round((step / TOTAL) * 100);
+    return `
+      <div class="site-shell">
+        <header class="topbar">
+          <a class="brand" href="#" data-action="home" aria-label="Volver al inicio"><span class="brand-mark">0212</span><span>ARCHIVO PERSONAL</span></a>
+          <div class="top-meta"><span class="live-dot"></span><span>CANAL PRIVADO</span><button class="sound-toggle" data-action="sound" aria-pressed="${state.sound}">${state.sound ? "SONIDO ON" : "SONIDO OFF"}</button></div>
+        </header>
+        <div class="progress-wrap" aria-label="Progreso del archivo">
+          <div class="progress-copy"><span>RECUPERACIÓN</span><span>${progress}%</span></div>
+          <div class="progress-track"><i style="width:${progress}%"></i></div>
+        </div>
+        <main class="main-layout">
+          <aside class="side-rail">
+            <div class="rail-top"><span class="eyebrow">ÍNDICE DE ARCHIVO</span><span class="rail-code">A—0212</span></div>
+            <div class="rail-list">
+              ${stages.map((s, i) => `<div class="rail-item ${i === step ? "active" : ""} ${state.solved.includes(i) ? "done" : ""}"><span class="rail-index">${String(i).padStart(2,"0")}</span><span><small>${s.label}</small><b>${s.name}</b></span><i>${state.solved.includes(i) ? "✓" : "·"}</i></div>`).join("")}
+            </div>
+            <div class="rail-foot"><span>ESTADO DEL SISTEMA</span><b><i class="live-dot"></i> ESTABLE</b></div>
+          </aside>
+          <section class="content-panel ${options.className || ""}">
+            <div class="panel-top"><span class="eyebrow">${options.kicker || "ARCHIVO 0212 // RECUPERACIÓN"}</span><span class="panel-counter">${String(Math.min(step, TOTAL)).padStart(2,"0")} / 06</span></div>
+            ${content}
+          </section>
+        </main>
+        <footer class="footer"><span>NO TODO LO QUE SE PIERDE DESAPARECE.</span><span>EST. 0212 <b>•</b> ${new Date().getFullYear()}</span></footer>
+      </div>`;
+  }
+
+  function button(label, action, cls = "button-primary") {
+    return `<button class="${cls}" data-action="${action}">${label}<span aria-hidden="true">↗</span></button>`;
+  }
+
+  function hintBlock(step) {
+    const count = Math.min(state.hints, 3);
+    return `
+      <div class="hint-area">
+        <button class="hint-trigger" data-action="hint"><span>?</span> NECESITO UNA PISTA <i> ${count}/3 </i></button>
+        <div class="hint-text" id="hint-text">${count ? escapeHTML(hints[step][count - 1]) : "Las pistas se revelan poco a poco. No hay prisa."}</div>
+      </div>`;
+  }
+
+  function renderIntro() {
+    state.step = 0;
+    app.innerHTML = shell(`
+      <div class="signal-line"><span class="signal-pulse"></span> SEÑAL DETECTADA <span class="signal-time">00:21:12</span></div>
+      <h1 class="hero-title">Hay algo<br><em>que quedó</em><br>sin abrir.</h1>
+      <p class="lead">Un archivo incompleto apareció en el sistema. No tiene remitente, no tiene explicación y parece haber sido preparado para una sola persona.</p>
+      <div class="terminal-card">
+        <div class="terminal-head"><span><i></i><i></i><i></i></span><b>RECOVERY_LOG.TXT</b><small>LECTURA PARCIAL</small></div>
+        <div class="terminal-body"><p><span>01</span> Se detectaron fragmentos de una historia.</p><p><span>02</span> Algunos datos fueron ocultados.</p><p><span>03</span> La última parte sigue esperando.</p><div class="terminal-cursor">_</div></div>
+      </div>
+      <div class="intro-actions">${button("INICIAR RECUPERACIÓN", "start")}<span class="micro-note">TIEMPO ESTIMADO: EL QUE QUIERAS TOMARTE</span></div>
+      <p class="tiny-note">No necesitas conocimientos técnicos. Solo observar.</p>
+    `, {className:"intro-panel", kicker:"CONEXIÓN ESTABLECIDA"});
+    typeIn();
+  }
+
+  function typeIn() {
+    const title = document.querySelector(".hero-title");
+    if (!title || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    title.classList.add("title-ready");
+  }
+
+  function renderOne() {
+    app.innerHTML = shell(`
+      <div class="chapter-number">01 <span>—</span> REGISTRO DE TIEMPO</div>
+      <h1 class="page-title">La hora<br><em>perdida.</em></h1>
+      <p class="body-copy">El registro comenzó a guardarse, pero se interrumpió antes de completar la última marca. Los bloques recuperados siguen intactos.</p>
+      <div class="data-card">
+        <div class="data-card-head"><span>REGISTRO_01.DAT</span><span class="tag">PARCIAL</span></div>
+        <div class="data-grid"><div><small>INICIO</small><b>17:30</b></div><div><small>BLOQUES</small><b>06</b></div><div><small>POR BLOQUE</small><b>12 MIN</b></div></div>
+        <div class="question-block"><small>PREGUNTA 01</small><p>¿A qué hora apareció el siguiente registro?</p><div class="answer-row"><input id="answer-time" inputmode="numeric" maxlength="5" placeholder="HH:MM" aria-label="Respuesta en formato horas y minutos"><button class="button-primary compact" data-action="check-time">COMPROBAR <span>↗</span></button></div><div class="feedback" id="feedback" role="status"></div></div>
+      </div>
+      ${hintBlock(1)}
+    `, {kicker:"FRAGMENTO 01 // DATOS PARCIALES"});
+  }
+
+  function renderTwo() {
+    const choices = [
+      ["LEER","16:20","wrong"], ["ESCRIBIR","19:10","wrong"],
+      ["ESCUCHAR","18:42","right"], ["DORMIR","23:51","wrong"]
+    ];
+    app.innerHTML = shell(`
+      <div class="chapter-number">02 <span>—</span> DECISIÓN DE RUTA</div>
+      <h1 class="page-title">Una señal<br><em>entre cuatro.</em></h1>
+      <p class="body-copy">A las <strong>18:42</strong> ocurrió algo. El registro no guardó una descripción, solo cuatro acciones posibles.</p>
+      <div class="choice-grid">${choices.map(([a,b]) => `<button class="choice-card" data-action="choose" data-value="${a}"><span class="choice-symbol">${a === "ESCUCHAR" ? "◖" : a === "LEER" ? "▤" : a === "ESCRIBIR" ? "／" : "◌"}</span><span><b>${a}</b><small>${b}</small></span><i>↗</i></button>`).join("")}</div>
+      <div class="feedback" id="feedback" role="status"></div>
+      ${hintBlock(2)}
+    `, {kicker:"FRAGMENTO 02 // TRANSMISIÓN"});
+  }
+
+  function renderThree() {
+    app.innerHTML = shell(`
+      <div class="chapter-number">03 <span>—</span> OBJETO RECUPERADO</div>
+      <h1 class="page-title">Lo que quedó<br><em>oculto.</em></h1>
+      <p class="body-copy">La transmisión termina con una frase incompleta: <strong>“Lo dejé donde nadie mira”.</strong> El sistema encontró un escritorio antiguo. Hay un único elemento que no encaja.</p>
+      <div class="desktop-card">
+        <div class="desktop-bar"><span>ESCRITORIO / USUARIO</span><span>3 ELEMENTOS</span></div>
+        <div class="desktop-icons">
+          <div class="desktop-icon"><span class="folder-icon">▰</span><small>DOCUMENTOS</small></div>
+          <div class="desktop-icon"><span class="folder-icon">▰</span><small>IMÁGENES</small></div>
+          <button class="desktop-icon trash" data-action="recover"><span class="trash-icon">▤</span><small>PAPELERA</small><i>1</i></button>
+        </div>
+        <div class="desktop-status">1 ELEMENTO PENDIENTE DE RECUPERACIÓN</div>
+      </div>
+      <div class="feedback" id="feedback" role="status"></div>
+      ${hintBlock(3)}
+    `, {kicker:"FRAGMENTO 03 // ARCHIVO ELIMINADO"});
+  }
+
+  function renderFour() {
+    app.innerHTML = shell(`
+      <div class="chapter-number">04 <span>—</span> NOTA RECUPERADA</div>
+      <h1 class="page-title">No leas los<br><em>números.</em></h1>
+      <p class="body-copy">La papelera contenía una nota. No hay una contraseña ni una operación matemática. Solo dos números separados, colocados uno debajo del otro.</p>
+      <div class="note-card">
+        <div class="note-head"><span>NOTA_FINAL.TXT</span><span>RECUPERADA ✓</span></div>
+        <div class="note-paper"><span class="note-date">SIN FECHA</span><p>Hay cosas que uno guarda<br>sin saber muy bien por qué.</p><div class="stacked-date"><b>12</b><b>02</b></div><p class="note-end">Todavía no.<br>No leas los números.<br><em>Mira dónde están.</em></p></div>
+      </div>
+      <div class="question-block standalone"><small>PREGUNTA 04</small><p>¿Qué fecha forman los números?</p><div class="answer-row"><input id="answer-date" inputmode="numeric" maxlength="5" placeholder="DD/MM" aria-label="Fecha en formato día y mes"><button class="button-primary compact" data-action="check-date">COMPROBAR <span>↗</span></button></div><div class="feedback" id="feedback" role="status"></div></div>
+      ${hintBlock(4)}
+    `, {kicker:"FRAGMENTO 04 // PATRÓN"});
+  }
+
+  function renderFive() {
+    app.innerHTML = shell(`
+      <div class="chapter-number">05 <span>—</span> IDENTIFICACIÓN</div>
+      <h1 class="page-title">La pieza que<br><em>faltaba.</em></h1>
+      <p class="body-copy">Ya tienes la hora, la señal y la fecha. No hace falta buscar más lejos: el nombre del archivo siempre estuvo en la primera pantalla.</p>
+      <div class="identity-card">
+        <div class="identity-top"><span>COINCIDENCIA DE ARCHIVO</span><span class="tag">3/3 DATOS</span></div>
+        <div class="identity-row"><small>HORA</small><b>18:42</b><i>✓</i></div>
+        <div class="identity-row"><small>ACCIÓN</small><b>ESCUCHAR</b><i>✓</i></div>
+        <div class="identity-row"><small>FECHA</small><b>12 / 02</b><i>✓</i></div>
+        <div class="identity-target"><small>DESTINATARIA DETECTADA</small><strong>CHARLOTTE<span>.</span></strong></div>
+      </div>
+      <p class="body-copy closing-copy">Ahora el nombre 0212 tiene sentido. Pero todavía falta saber quién preparó todo esto.</p>
+      ${button("REVELAR REMITENTE", "reveal")}
+      ${hintBlock(5)}
+    `, {kicker:"FRAGMENTO 05 // IDENTIDAD"});
+  }
+
+  function renderReveal() {
+    app.innerHTML = shell(`
+      <div class="chapter-number">06 <span>—</span> REMITENTE IDENTIFICADO</div>
+      <div class="reveal-mark">L<span>.</span></div>
+      <h1 class="page-title">No era un<br><em>archivo perdido.</em></h1>
+      <p class="body-copy">Era una forma de dejar algo preparado. Cada pista, cada fragmento y cada detalle estaban ahí por una razón.</p>
+      <div class="sender-card"><small>ARCHIVO CREADO POR</small><strong>LUIS BARRETO</strong><span>IDENTIDAD CONFIRMADA ✓</span></div>
+      <p class="body-copy">Y si llegaste hasta aquí, ya sabes que esto no era una prueba cualquiera.</p>
+      ${button("ABRIR EL ÚLTIMO ARCHIVO", "last")}
+      <button class="text-button" data-action="restart">VOLVER A RECORRER EL ARCHIVO</button>
+    `, {kicker:"CIERRE // REMITENTE"});
+  }
+
+  function renderLast() {
+    app.innerHTML = shell(`
+      <div class="chapter-number">ARCHIVO FINAL <span>—</span> SOLO PARA TI</div>
+      <h1 class="page-title">Una última<br><em>puerta.</em></h1>
+      <p class="body-copy">Este archivo no se abre con una fecha cualquiera. La pista está en quien estuvo detrás de todo el recorrido.</p>
+      <div class="lock-card"><div class="lock-symbol">⌑</div><small>MENSAJE_PERSONAL.DAT</small><p>Introduce la fecha de nacimiento del remitente para desbloquear el mensaje.</p><div class="answer-row"><input id="answer-lock" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" aria-label="Fecha de nacimiento del remitente"><button class="button-primary compact" data-action="unlock">ABRIR <span>↗</span></button></div><div class="feedback" id="feedback" role="status"></div></div>
+      <button class="text-button" data-action="restart">REINICIAR RECORRIDO</button>
+    `, {kicker:"ARCHIVO FINAL // CIFRADO"});
+  }
+
+  function renderMessage() {
+    app.innerHTML = shell(`
+      <div class="final-screen">
+        <div class="final-orbit"><span>0212</span><i></i></div>
+        <div class="chapter-number">IDENTIDAD CONFIRMADA // ACCESO CONCEDIDO</div>
+        <h1 class="final-title">Para<br><em>Charlotte.</em></h1>
+        <div class="letter-card">
+          <div class="letter-top"><span>UNA NOTA DE LUIS</span><span>♡</span></div>
+          <p>Si llegaste hasta aquí, gracias por tomarte el tiempo de descubrir cada parte.</p>
+          <p>No quería hacer una página cualquiera ni dejar un mensaje de la forma de siempre. Quería crear algo que pudieras explorar, que tuviera pequeños detalles y que al final te sacara una sonrisa.</p>
+          <p>No hay ninguna respuesta que tengas que dar. Solo quería que supieras que esto lo hice pensando en ti.</p>
+          <div class="signature">— Luis</div>
+        </div>
+        <p class="final-footnote">FIN DEL ARCHIVO <span>·</span> 0212</p>
+        <button class="text-button" data-action="restart">VOLVER AL INICIO</button>
+      </div>
+    `, {className:"final-panel", kicker:"MENSAJE DESBLOQUEADO"});
+  }
+
+  function mark(step) {
+    if (!state.solved.includes(step)) state.solved.push(step);
+    state.hints = 0;
+    state.step = step + 1;
+    persist();
+  }
+
+  function feedback(message, good = false) {
+    const el = document.querySelector("#feedback");
+    if (el) {
+      el.textContent = message;
+      el.className = "feedback " + (good ? "success" : "error");
+    }
+  }
+
+  function go(step) {
+    state.step = step;
+    state.hints = 0;
+    persist();
+    render();
+  }
+
+  function render() {
+    if (state.step <= 0) renderIntro();
+    else if (state.step === 1) renderOne();
+    else if (state.step === 2) renderTwo();
+    else if (state.step === 3) renderThree();
+    else if (state.step === 4) renderFour();
+    else if (state.step === 5) renderFive();
+    else if (state.step === 6) renderReveal();
+    else if (state.step === 7) renderLast();
+    else renderMessage();
+  }
+
+  let audioContext;
+  function toggleSound() {
+    state.sound = !state.sound;
+    if (state.sound) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) throw new Error("Audio no disponible");
+        audioContext = audioContext || new AudioCtx();
+        if (audioContext.state === "suspended") audioContext.resume();
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(174.61, audioContext.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(261.63, audioContext.currentTime + .7);
+        gain.gain.setValueAtTime(.0001, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(.035, audioContext.currentTime + .08);
+        gain.gain.exponentialRampToValueAtTime(.0001, audioContext.currentTime + 1.2);
+        osc.connect(gain).connect(audioContext.destination);
+        osc.start();
+        osc.stop(audioContext.currentTime + 1.25);
+      } catch (e) { state.sound = false; }
+    }
+    const b = document.querySelector(".sound-toggle");
+    if (b) { b.textContent = state.sound ? "SONIDO ON" : "SONIDO OFF"; b.setAttribute("aria-pressed", String(state.sound)); }
+  }
+
+  app.addEventListener("click", event => {
+    const target = event.target.closest("[data-action]");
+    if (!target) return;
+    const action = target.dataset.action;
+
+    if (action === "home") { event.preventDefault(); go(0); }
+    if (action === "start") { mark(0); render(); }
+    if (action === "sound") toggleSound();
+    if (action === "hint") {
+      const max = (hints[state.step] || []).length;
+      state.hints = Math.min(state.hints + 1, max);
+      persist();
+      const hint = document.querySelector("#hint-text");
+      const trigger = document.querySelector(".hint-trigger i");
+      if (hint) hint.textContent = hints[state.step][state.hints - 1];
+      if (trigger) trigger.textContent = state.hints + "/3";
+    }
+    if (action === "check-time") {
+      const value = document.querySelector("#answer-time")?.value.trim();
+      if (value === "18:42") { mark(1); render(); }
+      else feedback("Ese dato no coincide. Revisa el intervalo entre bloques.");
+    }
+    if (action === "choose") {
+      if (target.dataset.value === "ESCUCHAR") { mark(2); render(); }
+      else feedback("La señal no coincide con esa acción. Inténtalo otra vez.");
+    }
+    if (action === "recover") { mark(3); render(); }
+    if (action === "check-date") {
+      const value = document.querySelector("#answer-date")?.value.trim().replace("-", "/");
+      if (value === "12/02" || value === "12/2") { mark(4); render(); }
+      else feedback("No es una operación. Observa el orden de los números.");
+    }
+    if (action === "reveal") { mark(5); render(); }
+    if (action === "last") { go(7); }
+    if (action === "unlock") {
+      const value = document.querySelector("#answer-lock")?.value.trim();
+      if (value === "11/06/2006" || value === "11-06-2006") { go(8); }
+      else feedback("La fecha no abre este archivo. Busca la pista en el remitente.");
+    }
+    if (action === "restart") {
+      localStorage.removeItem(KEY); localStorage.removeItem(KEY + "_hints"); localStorage.removeItem(KEY + "_solved");
+      state.step = 0; state.hints = 0; state.solved = []; render();
+    }
+  });
+
+  app.addEventListener("keydown", event => {
+    if (event.key !== "Enter") return;
+    const id = event.target.id;
+    if (id === "answer-time") document.querySelector('[data-action="check-time"]')?.click();
+    if (id === "answer-date") document.querySelector('[data-action="check-date"]')?.click();
+    if (id === "answer-lock") document.querySelector('[data-action="unlock"]')?.click();
+  });
+
+  render();
+})();
